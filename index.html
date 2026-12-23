@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html lang="mn">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>TOP SPIN</title>
+
+<style>
+
+body {
+
+  background:#111318;
+
+  color:white;
+
+  font-family:Arial,sans-serif;
+
+  padding:20px;
+
+}
+
+h1 {text-align:center;color:#ff7138}
+
+.panel {
+
+  background:#20232b;
+
+  padding:18px;
+
+  border-radius:15px;
+
+  margin:15px 0;
+
+}
+
+button {
+
+  padding:17px 8px;
+
+  border:1px solid #555;
+
+  border-radius:10px;
+
+  background:#303540;
+
+  color:white;
+
+  font-size:15px;
+
+  cursor:pointer;
+
+}
+
+button.selected {
+
+  background:#ff7138;
+
+  color:black;
+
+  border:2px solid white;
+
+}
+
+.tables {
+
+  display:grid;
+
+  grid-template-columns:repeat(3,1fr);
+
+  gap:10px;
+
+}
+
+.slots {
+
+  display:grid;
+
+  grid-template-columns:repeat(3,1fr);
+
+  gap:8px;
+
+}
+
+input,select {
+
+  width:100%;
+
+  padding:13px;
+
+  margin:8px 0;
+
+  box-sizing:border-box;
+
+  border-radius:8px;
+
+}
+
+#total {font-size:22px;color:#ff7138}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>TOP SPIN</h1>
+
+<p style="text-align:center">TABLE TENNIS CLUB</p>
+
+<div class="panel">
+
+<h2>Өдөр сонгох</h2>
+
+<input type="date" id="date">
+
+<h2>Цаг сонгох</h2>
+
+<div class="slots" id="slots"></div>
+
+</div>
+
+<div class="panel">
+
+<h2>Ширээ сонгох</h2>
+
+<div class="tables">
+
+<button type="button" onclick="chooseTable(1)" id="t1">Ширээ 1</button>
+
+<button type="button" onclick="chooseTable(2)" id="t2">Ширээ 2</button>
+
+<button type="button" onclick="chooseTable(3)" id="t3">Ширээ 3</button>
+
+<button type="button" onclick="chooseTable(4)" id="t4">Ширээ 4</button>
+
+<button type="button" onclick="chooseTable(5)" id="t5">Ширээ 5</button>
+
+<button type="button" onclick="chooseTable(6)" id="t6">Ширээ 6</button>
+
+</div>
+
+<h3>Сонгосон ширээ: <span id="count">0</span></h3>
+
+<h2 id="total">0₮</h2>
+
+</div>
+
+<div class="panel">
+
+<h2>Захиалгын мэдээлэл</h2>
+
+<input id="phone" placeholder="Утасны дугаар">
+
+<select id="payment">
+
+<option>Банкны шилжүүлэг</option>
+
+<option>Бэлнээр</option>
+
+</select>
+
+<button style="width:100%;background:#ff7138;color:black"
+
+onclick="submitBooking()">
+
+Захиалга турших
+
+</button>
+
+<p id="message"></p>
+
+</div>
+
+<script>
+
+let selectedTables = [];
+
+let selectedTime = "";
+
+function chooseTable(n) {
+
+  if (selectedTables.includes(n)) {
+
+    selectedTables = selectedTables.filter(x => x !== n);
+
+  } else {
+
+    selectedTables.push(n);
+
+  }
+
+  for (let i = 1; i <= 6; i++) {
+
+    document.getElementById("t" + i)
+
+      .classList.toggle("selected", selectedTables.includes(i));
+
+  }
+
+  document.getElementById("count").innerText = selectedTables.length;
+
+  document.getElementById("total").innerText =
+
+    (selectedTables.length * 20000).toLocaleString("en-US") + "₮";
+
+}
+
+function makeSlots() {
+
+  const date = document.getElementById("date").value;
+
+  if (!date) return;
+
+  const day = new Date(date + "T12:00:00").getDay();
+
+  const start = day === 6 ? 13 : day === 0 ? 12 : 10;
+
+  const area = document.getElementById("slots");
+
+  area.innerHTML = "";
+
+  selectedTime = "";
+
+  for (let h = start; h < 20; h++) {
+
+    const time = String(h).padStart(2,"0") + ":00";
+
+    const btn = document.createElement("button");
+
+    btn.type = "button";
+
+    btn.innerText = time;
+
+    btn.onclick = function() {
+
+      selectedTime = time;
+
+      [...area.children].forEach(x => x.classList.remove("selected"));
+
+      btn.classList.add("selected");
+
+    };
+
+    area.appendChild(btn);
+
+  }
+
+}
+
+document.getElementById("date").addEventListener("change", makeSlots);
+
+function submitBooking() {
+
+  const phone = document.getElementById("phone").value;
+
+  if (!selectedTables.length || !selectedTime || !phone) {
+
+    document.getElementById("message").innerText =
+
+      "Өдөр, цаг, ширээ болон утсаа бөглөнө үү!";
+
+    return;
+
+  }
+
+  document.getElementById("message").innerText =
+
+    "Туршилтын захиалга амжилттай! " +
+
+    selectedTables.length + " ширээ, " + selectedTime;
+
+}
+
+</script>
+
+</body>
+
+</html>
